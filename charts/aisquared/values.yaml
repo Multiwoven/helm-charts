@@ -88,6 +88,8 @@ platformConfig:
   s3SseType: "AES256"  # optional: "none", "AES256", or "aws:kms - case-sensitive"
   s3KmsKeyId: ""  # optional: full ARN if using aws:kms
   secretKeyBase: ""
+  # "true" allows public self sign-up (POST /api/v1/signup). Invited users can sign up either way.
+  signupEnabled: "false"
   skipDbMigration: false
   slackSignupChannelEmail: ""
   smtpAddress: smtp.yourdomain.com
@@ -128,10 +130,6 @@ platformConfig:
   temporalUiVersion: 2.23.2
   temporalVersion: 1.22.4
   temporalWorkflowThreadPoolSize: "10"
-  textractAccessKeyId: ""
-  textractBucketName: ""
-  textractRegion: ""
-  textractSecretAccessKey: ""
   tlsAdminEmail: admin@example.com
   tlsCertIssuer: letsencrypt-staging
   track: "no"
