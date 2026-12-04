@@ -168,7 +168,7 @@ sandboxConfig:
   agenticCodingSandboxTimeout: "3600"
   agenticCodingSnapshotInterval: "*/10 * * * *"
   agenticCodingStorageProvider: "aws"
-  agenticCodingStsDuration: "43200"
+  agenticCodingStsDuration: "3600"
   agenticCodingStsRoleName: ""
   codingAgentProvider: "opencode"
   codingAgentModel: "anthropic/claude-sonnet-4-20250514"
