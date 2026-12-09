@@ -71,7 +71,7 @@ jobs:
   bump_infra_dep_and_point_app:
     needs: publish_pr_chart
     if: needs.publish_pr_chart.result == 'success'
-    runs-on: ubuntu-latest
+    runs-on: ci-nonprod
     steps:
       - name: Generate GitHub App token
         id: generate_token
@@ -156,7 +156,7 @@ jobs:
 
   restore:
     if: (github.event.action == 'unlabeled' && github.event.label.name == 'deploy-to-qa') || github.event.action == 'closed'
-    runs-on: ubuntu-latest
+    runs-on: ci-nonprod
     env:
       BRANCH_NAME: qa-test/pr-${{ github.event.number }}
     steps:
