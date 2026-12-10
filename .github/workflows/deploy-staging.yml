@@ -20,6 +20,9 @@ env:
   INFRA_PATH: kubernetes/staging/aisquared
   ARGOCD_APP: aisquared-staging
   ARGOCD_SERVER_HOST: argocd-staging.squared.ai
+  ARGOCD_VERSION: v3.6.4
+  # sha256 of argocd-linux-amd64 from the release's cli_checksums.txt
+  ARGOCD_CLI_SHA256: 918edd91b3e2d5444fc0c682336707cf3fd9eca73bb80a95b890a46494ebef7c
 
 concurrency:
   group: staging-deploy-${{ github.event.pull_request.number }}
@@ -118,7 +121,8 @@ jobs:
         env:
           BRANCH_NAME: staging-test/pr-${{ github.event.number }}
         run: |
-          curl -sSL -o argocd https://github.com/argoproj/argo-cd/releases/download/v2.12.3/argocd-linux-amd64
+          curl -fsSL -o argocd "https://github.com/argoproj/argo-cd/releases/download/${ARGOCD_VERSION}/argocd-linux-amd64"
+          echo "${ARGOCD_CLI_SHA256}  argocd" | sha256sum -c -
           chmod +x argocd && sudo mv argocd /usr/local/bin/argocd
           echo "sleeping till chart is ready"
           sleep 100
@@ -149,7 +153,8 @@ jobs:
     steps:
       - name: Install Argo CD CLI
         run: |
-          curl -sSL -o argocd https://github.com/argoproj/argo-cd/releases/download/v2.12.3/argocd-linux-amd64
+          curl -fsSL -o argocd "https://github.com/argoproj/argo-cd/releases/download/${ARGOCD_VERSION}/argocd-linux-amd64"
+          echo "${ARGOCD_CLI_SHA256}  argocd" | sha256sum -c -
           chmod +x argocd && sudo mv argocd /usr/local/bin/argocd
 
       - name: Restore app to main
