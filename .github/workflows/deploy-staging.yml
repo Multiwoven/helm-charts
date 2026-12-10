@@ -28,8 +28,11 @@ concurrency:
   # single shared app, so one PR's restore must never run alongside another
   # PR's deploy. cancel-in-progress: false so runs queue instead of cancelling,
   # and an unrelated label or close event can't cancel a deploy in progress.
+  # queue: max keeps every waiting run (up to 100, in order). The default keeps
+  # only one pending run, so a later run would replace a waiting restore.
   group: staging-deploy
   cancel-in-progress: false
+  queue: max
 
 jobs:
   publish_pr_chart:
@@ -162,6 +165,7 @@ jobs:
 
       - name: Restore app to main
         run: |
+          set -euo pipefail
           current_rev=$(argocd app get "${{ env.ARGOCD_APP }}" \
             --server "${{ env.ARGOCD_SERVER_HOST }}" \
             --grpc-web \
