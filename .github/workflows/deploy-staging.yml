@@ -7,6 +7,8 @@ on:
     branches: [ main ]
     types:
       - labeled
+      - unlabeled
+      - closed
 
 permissions:
   id-token: write
@@ -25,12 +27,19 @@ env:
   ARGOCD_CLI_SHA256: 918edd91b3e2d5444fc0c682336707cf3fd9eca73bb80a95b890a46494ebef7c
 
 concurrency:
-  group: staging-deploy-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  # One shared group across every PR, as in deploy-qa.yml: ARGOCD_APP is a
+  # single shared app, so one PR's restore must never run alongside another
+  # PR's deploy. cancel-in-progress: false so runs queue instead of cancelling,
+  # and an unrelated label or close event can't cancel a deploy in progress.
+  # queue: max keeps every waiting run (up to 100, in order). The default keeps
+  # only one pending run, so a later run would replace a waiting restore.
+  group: staging-deploy
+  cancel-in-progress: false
+  queue: max
 
 jobs:
   publish_pr_chart:
-    if: ${{ github.event.label.name == 'deploy-to-staging' || contains( github.event.pull_request.labels.*.name, 'deploy-to-staging') }}
+    if: github.event.action == 'labeled' && github.event.label.name == 'deploy-to-staging'
     runs-on: ubuntu-latest
     outputs:
       ver: ${{ steps.setver.outputs.ver }}
@@ -150,6 +159,8 @@ jobs:
   restore:
     if: (github.event.action == 'unlabeled' && github.event.label.name == 'deploy-to-staging') || github.event.action == 'closed'
     runs-on: ci-nonprod
+    env:
+      BRANCH_NAME: staging-test/pr-${{ github.event.number }}
     steps:
       - name: Install Argo CD CLI
         run: |
@@ -159,6 +170,18 @@ jobs:
 
       - name: Restore app to main
         run: |
+          set -euo pipefail
+          current_rev=$(argocd app get "${{ env.ARGOCD_APP }}" \
+            --server "${{ env.ARGOCD_SERVER_HOST }}" \
+            --grpc-web \
+            --auth-token "${{ secrets.ARGOCD_STAGING_TOKEN }}" \
+            -o json | jq -r '.spec.source.targetRevision')
+
+          if [ "$current_rev" != "$BRANCH_NAME" ]; then
+            echo "Argo CD app ${{ env.ARGOCD_APP }} is on revision '$current_rev', not '$BRANCH_NAME'. This PR's staging deployment isn't active. Skipping restore."
+            exit 0
+          fi
+
           argocd app set "${{ env.ARGOCD_APP }}" \
             --server "${{ env.ARGOCD_SERVER_HOST }}" \
             --auth-token "${{ secrets.ARGOCD_STAGING_TOKEN }}" \
