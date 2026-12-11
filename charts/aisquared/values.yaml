@@ -35,6 +35,13 @@ platformConfig:
   awsS3Bucket: ""
   awsRegion: ""
   awsSecretAccessKey: ""
+  # "true" makes the UI load AWS WAF's CAPTCHA script and send WAF tokens with sign-in and sign-up
+  # requests. Only where AWS WAF fronts the UI host; set the two values below with it.
+  awsWafBotProtectionEnabled: "false"
+  # The jsapi.js URL from the AWS WAF console (Application integration), for the web ACL's region.
+  awsWafCaptchaScriptUrl: ""
+  # The CAPTCHA API key covering the UI host's domain. Not secret: it ships in the page.
+  awsWafCaptchaApiKey: ""
   azureSpot: false
   boxApiKey: ""
   boxBaseUrl: ""
