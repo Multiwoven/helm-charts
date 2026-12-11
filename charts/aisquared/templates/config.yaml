@@ -64,6 +64,9 @@ data:
   AWS_LAMBDA_FUNCTION_NAME: {{ .Values.platformConfig.awsLambdaFunctionName | quote }}
   AWS_REGION: {{ .Values.platformConfig.awsRegion | quote }}
   AWS_S3_BUCKET: {{ .Values.platformConfig.awsS3Bucket | quote }}
+  AWS_WAF_BOT_PROTECTION_ENABLED: {{ .Values.platformConfig.awsWafBotProtectionEnabled | quote }}
+  AWS_WAF_CAPTCHA_API_KEY: {{ .Values.platformConfig.awsWafCaptchaApiKey | quote }}
+  AWS_WAF_CAPTCHA_SCRIPT_URL: {{ .Values.platformConfig.awsWafCaptchaScriptUrl | quote }}
   {{ if not .Values.secretsStore.appSecretEnabled }}
   AWS_SECRET_ACCESS_KEY: {{ .Values.platformConfig.awsSecretAccessKey | quote }}
   BOX_API_KEY: {{ .Values.platformConfig.boxApiKey | quote }}
