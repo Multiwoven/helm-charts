@@ -25,6 +25,8 @@ spec:
         io.kompose.service: {{ include "chart.fullname" . }}-ui
       {{- include "chart.selectorLabels" . | nindent 8 }}
       annotations:
+        # server.js reads the ConfigMap (AWS_WAF_* included) only at start, so restart on any change.
+        checksum/config: {{ include (print $.Template.BasePath "/config.yaml") . | sha256sum }}
         {{- with .Values.ui.annotations }}
         {{ toYaml . | nindent 8 }}
         {{- end }}
