@@ -11,6 +11,9 @@ metadata:
     {{- with .Values.ui.annotations }}
     {{ toYaml . | nindent 4 }}
     {{- end }}
+    {{- if and (eq (toString .Values.platformConfig.awsWafBotProtectionEnabled) "true") .Values.secretsStore.appSecretEnabled }}
+    secret.reloader.stakater.com/reload: {{ .Values.secretsStore.appSecretAlias | quote }}
+    {{- end }}
 spec:
   replicas: {{ .Values.ui.replicas }}
   selector:
@@ -25,6 +28,8 @@ spec:
         io.kompose.service: {{ include "chart.fullname" . }}-ui
       {{- include "chart.selectorLabels" . | nindent 8 }}
       annotations:
+        # server.js reads the ConfigMap (AWS_WAF_* included) only at start, so restart on any change.
+        checksum/config: {{ include (print $.Template.BasePath "/config.yaml") . | sha256sum }}
         {{- with .Values.ui.annotations }}
         {{ toYaml . | nindent 8 }}
         {{- end }}
@@ -38,6 +43,14 @@ spec:
       {{- end }}
       containers:
       - env:
+        {{- if and (eq (toString .Values.platformConfig.awsWafBotProtectionEnabled) "true") .Values.secretsStore.appSecretEnabled }}
+        - name: AWS_WAF_CAPTCHA_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secretsStore.appSecretAlias }}
+              key: AWS_WAF_CAPTCHA_API_KEY
+              optional: true
+        {{- end }}
         envFrom:
         - configMapRef:
             name: {{ include "chart.fullname" . }}-config
