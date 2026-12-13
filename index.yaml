@@ -2,6 +2,23 @@ apiVersion: v1
 entries:
   aisquared:
   - apiVersion: v2
+    appVersion: 0.126.0
+    created: "2026-12-13T11:27:20.076695519Z"
+    description: 'Helm chart for deploying the AI Squared platform. '
+    digest: 22e9c4ae85dc1a695b0445595cae376a82ee47687a693102db1e2c692c6d41a3
+    home: https://squared.ai
+    maintainers:
+    - name: RafaelOAiSquared
+    - name: AngeloB-AIS
+    - name: hassimnaseef
+    name: aisquared
+    sources:
+    - https://docs.squared.ai/open-source/guides/setup/helm
+    type: application
+    urls:
+    - https://github.com/Multiwoven/helm-charts/releases/download/aisquared-0.126.0/aisquared-0.126.0.tgz
+    version: 0.126.0
+  - apiVersion: v2
     appVersion: 0.125.0
     created: "2026-12-03T17:27:05.123065235Z"
     description: 'Helm chart for deploying the AI Squared platform. '
@@ -2741,4 +2758,4 @@ entries:
     urls:
     - https://github.com/Multiwoven/helm-charts/releases/download/multiwoven-0.1.0/multiwoven-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-03T17:27:05.123369352Z"
+generated: "2026-12-13T11:27:20.076917753Z"
