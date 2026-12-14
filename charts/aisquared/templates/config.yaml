@@ -53,6 +53,7 @@ data:
   ALLOWED_HOST: {{ .Values.platformConfig.allowedHost | quote }}
   APPGEN_PUBLISHED_DOMAIN: {{ .Values.appbuilderIngress.appgenPublishedDomain | quote }}
   API_HOST: {{ .Values.platformConfig.apiHost | quote }}
+  API_INTERNAL_URL: {{ .Values.platformConfig.apiInternalUrl | quote }}
   APP_ENV: {{ .Values.platformConfig.appEnv | quote }}
   APP_REVISION: {{ .Values.platformConfig.appRevision | quote }}
   APPSIGNAL_APP_ENV: {{ .Values.platformConfig.appEnv | quote }}

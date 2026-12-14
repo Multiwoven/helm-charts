@@ -25,6 +25,8 @@ platformConfig:
   allowedHost: ""
   allowedSourceIP: "0.0.0.0/0"
   apiHost: api.example.com
+  # UI server proxy target (API_INTERNAL_URL). Empty keeps the public VITE_API_HOST.
+  apiInternalUrl: ""
   appRevision: unknown
   appEnv: community
   appsignalPushApiKey: yourkey
