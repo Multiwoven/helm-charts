@@ -48,6 +48,12 @@ platformConfig:
   boxApiKey: ""
   boxBaseUrl: ""
   codeExecSigningSecret: ""
+  # How the server encrypts stored credentials (CREDENTIAL_ENCRYPTION_PROVIDER): "env" uses the Rails
+  # encryption key, "kms" locks a new data key per value with AWS KMS and still reads values written with "env".
+  # "kms" needs credentialEncryptionKmsKeyId, and the pod role must be allowed to use that key.
+  credentialEncryptionProvider: "env"
+  # KMS key alias, ARN or id for "kms" (CREDENTIAL_ENCRYPTION_KMS_KEY_ID), e.g. alias/qa-credentials.
+  credentialEncryptionKmsKeyId: ""
   databricksDriverPath: /opt/simba/spark/lib/64/libsparkodbc_sb64.so
   enableGeoSubscriber: "false"
   # Leave empty to use the PostgreSQL Service this release creates,

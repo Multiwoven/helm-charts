@@ -85,6 +85,12 @@ data:
   CODING_AGENT_XAI_API_KEY: {{ .Values.sandboxConfig.codingAgentXaiApiKey | quote }}
   CODING_AGENT_GOOGLE_API_KEY: {{ .Values.sandboxConfig.codingAgentGoogleApiKey | quote }}
   {{ end }}
+  CREDENTIAL_ENCRYPTION_PROVIDER: {{ .Values.platformConfig.credentialEncryptionProvider | quote }}
+  {{- /* Fails the render instead of letting every server and worker pod fail at boot. */}}
+  {{- if and (eq .Values.platformConfig.credentialEncryptionProvider "kms") (not .Values.platformConfig.credentialEncryptionKmsKeyId) }}
+  {{- fail "platformConfig.credentialEncryptionKmsKeyId is required when credentialEncryptionProvider is kms" }}
+  {{- end }}
+  CREDENTIAL_ENCRYPTION_KMS_KEY_ID: {{ .Values.platformConfig.credentialEncryptionKmsKeyId | quote }}
   DATABRICKS_DRIVER_PATH: {{ .Values.platformConfig.databricksDriverPath | quote }}
   ENABLE_GEO_SUBSCRIBER: {{ .Values.platformConfig.enableGeoSubscriber | quote }}
   DB_NAME: {{ .Values.platformConfig.dbName | quote }}
