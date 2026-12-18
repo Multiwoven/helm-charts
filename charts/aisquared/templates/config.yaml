@@ -132,6 +132,7 @@ data:
   {{ if not .Values.secretsStore.appSecretEnabled }}
   NEON_API_KEY: {{ .Values.platformConfig.neonApiKey | quote }}
   {{ end }}
+  NEON_ALLOWED_IPS: {{ .Values.platformConfig.neonAllowedIps | quote }}
   NEON_API_BASE_URL: {{ .Values.platformConfig.neonApiBaseUrl | quote }}
   NEON_DEFAULT_REGION: {{ .Values.platformConfig.neonDefaultRegion | quote }}
   {{ if not .Values.secretsStore.appSecretEnabled }}

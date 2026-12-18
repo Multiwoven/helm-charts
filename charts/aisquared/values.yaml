@@ -77,6 +77,9 @@ platformConfig:
   maxmindAccountId: ""
   maxmindLicenseKey: ""
   neonApiKey: ""
+  # Comma-separated IPs/CIDRs that new App Builder Neon projects allow (NEON_ALLOWED_IPS).
+  # Empty keeps Neon projects open to all IPs.
+  neonAllowedIps: ""
   neonApiBaseUrl: ""
   neonDefaultRegion: ""
   newRelicKey: yourkey
