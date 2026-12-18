@@ -18,6 +18,10 @@ env:
   CHARTS_DIR: charts
   CHART_PATH: charts/aisquared
   CHART_NAME: aisquared
+  # PR builds also go to Docker Hub, renamed. A wrapper on main that already
+  # pulls from OCI gets its test build from here instead of Pages.
+  OCI_CHART: aisquared-helm
+  PR_OCI_NAMESPACE: aisquaredglobal
   INFRA_REPO: Multiwoven/aisquared-infra
   INFRA_PATH: kubernetes/qa/aisquared
   ARGOCD_APP: aisquared-qa
@@ -71,6 +75,22 @@ jobs:
         with:
           charts_dir: ${{ env.CHARTS_DIR }}
 
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.15.2
+
+      - name: Push the PR build to Docker Hub
+        env:
+          PUSH_TOKEN: ${{ secrets.AISQUAREDGLOBAL_HELM_PUSH_TOKEN }}
+          ver: ${{ steps.setver.outputs.ver }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$PUSH_TOKEN" | helm registry login registry-1.docker.io --username "$PR_OCI_NAMESPACE" --password-stdin
+          yq -i '.name = strenv(OCI_CHART)' "$CHART_PATH/Chart.yaml"
+          helm package "$CHART_PATH" --destination "$RUNNER_TEMP"
+          helm push "$RUNNER_TEMP/$OCI_CHART-$ver.tgz" "oci://registry-1.docker.io/$PR_OCI_NAMESPACE"
+
   bump_infra_dep_and_point_app:
     needs: publish_pr_chart
     if: needs.publish_pr_chart.result == 'success'
@@ -106,11 +126,19 @@ jobs:
         working-directory: infra/${{ env.INFRA_PATH }}
         run: |
           export ver="${{ needs.publish_pr_chart.outputs.ver }}"
-          if [ "$(yq '[.dependencies[] | select(.name == strenv(CHART_NAME))] | length' Chart.yaml)" != "1" ]; then
-            echo "::error::Expected exactly one dependency named '${CHART_NAME}' in ${INFRA_PATH}/Chart.yaml"
+          export PR_OCI_REPO="oci://registry-1.docker.io/${PR_OCI_NAMESPACE}"
+          # The dependency keeps CHART_NAME as its alias once it moves to OCI.
+          if [ "$(yq '[.dependencies[] | select((.alias // .name) == strenv(CHART_NAME))] | length' Chart.yaml)" != "1" ]; then
+            echo "::error::Expected exactly one dependency named or aliased '${CHART_NAME}' in ${INFRA_PATH}/Chart.yaml"
             exit 1
           fi
-          yq -i '(.dependencies[] | select(.name == strenv(CHART_NAME))).version = strenv(ver)' Chart.yaml
+          repo=$(yq '.dependencies[] | select((.alias // .name) == strenv(CHART_NAME)) | .repository' Chart.yaml)
+          case "$repo" in
+            oci://*)
+              yq -i '(.dependencies[] | select((.alias // .name) == strenv(CHART_NAME))) |= (.name = strenv(OCI_CHART) | .alias = strenv(CHART_NAME) | .version = strenv(ver) | .repository = strenv(PR_OCI_REPO))' Chart.yaml ;;
+            *)
+              yq -i '(.dependencies[] | select((.alias // .name) == strenv(CHART_NAME))).version = strenv(ver)' Chart.yaml ;;
+          esac
           cat Chart.yaml
 
       - name: Commit to a temporary branch
