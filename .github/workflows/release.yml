@@ -28,3 +28,46 @@ jobs:
         uses: helm/chart-releaser-action@v1.6.0
         env:
           CR_TOKEN: "${{ secrets.HELM_TOKEN }}"
+
+  # Also publishes each version to Docker Hub, renamed to aisquared-helm, while
+  # both registries are in use. Chart.yaml keeps the old name until Pages is
+  # retired, so chart-releaser above is unchanged.
+  publish_oci:
+    runs-on: ubuntu-latest
+    environment: platform-release
+    permissions:
+      contents: read
+    env:
+      CHART_PATH: charts/aisquared
+      OCI_CHART: aisquared-helm
+      OCI_NAMESPACE: aisquaredrelease
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.15.2
+
+      - name: Log in to Docker Hub
+        env:
+          PUSH_TOKEN: ${{ secrets.AISQUAREDRELEASE_HELM_PUSH_TOKEN }}
+        run: printf '%s' "$PUSH_TOKEN" | helm registry login registry-1.docker.io --username "$OCI_NAMESPACE" --password-stdin
+
+      - name: Push the chart unless this version is already there
+        run: |
+          set -euo pipefail
+          ver=$(yq '.version' "$CHART_PATH/Chart.yaml")
+          ref="oci://registry-1.docker.io/$OCI_NAMESPACE/$OCI_CHART"
+          if out=$(helm show chart "$ref" --version "$ver" 2>&1); then
+            echo "$OCI_CHART $ver is already in $OCI_NAMESPACE. Skipping."
+            exit 0
+          elif ! grep -q ': not found' <<< "$out"; then
+            echo "$out"
+            echo "::error::Couldn't check whether $OCI_CHART $ver exists in $OCI_NAMESPACE"
+            exit 1
+          fi
+          yq -i '.name = strenv(OCI_CHART)' "$CHART_PATH/Chart.yaml"
+          helm package "$CHART_PATH" --destination "$RUNNER_TEMP"
+          helm push "$RUNNER_TEMP/$OCI_CHART-$ver.tgz" "oci://registry-1.docker.io/$OCI_NAMESPACE"
