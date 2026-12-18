@@ -1079,7 +1079,8 @@ caddy:
   caddy:
     image:
       repository: caddy
-      tag: "2"
+      # Pinned: a floating "2" with imagePullPolicy Always upgrades Caddy on any restart.
+      tag: "2.11.9"
     resources:
       limits:
         cpu: "500m"
