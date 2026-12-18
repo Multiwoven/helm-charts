@@ -31,6 +31,9 @@ data:
     https:// {
         tls {
             on_demand
+            # ECDSA P-384 leaf keys in every environment, to match the ACM
+            # certificates. Existing certificates keep their key until renewal.
+            key_type p384
         }
 
         route {
