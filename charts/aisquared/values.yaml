@@ -196,6 +196,7 @@ sandboxConfig:
   modalTokenId: ""
   modalTokenSecret: ""
   modalEnvironment: ""
+  modalProxyId: ""
   opencodeOtlpEndpoint: ""
   dockerHubRegistryUsername: ""
   dockerHubRegistryPassword: ""

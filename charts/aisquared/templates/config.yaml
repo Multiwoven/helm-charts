@@ -128,6 +128,7 @@ data:
   MODAL_TOKEN_SECRET: {{ .Values.sandboxConfig.modalTokenSecret | quote }}
   {{ end }}
   MODAL_ENVIRONMENT: {{ .Values.sandboxConfig.modalEnvironment | quote }}
+  MODAL_PROXY_ID: {{ .Values.sandboxConfig.modalProxyId | quote }}
   {{ if not .Values.secretsStore.appSecretEnabled }}
   NEON_API_KEY: {{ .Values.platformConfig.neonApiKey | quote }}
   {{ end }}
